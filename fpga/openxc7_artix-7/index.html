@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        <meta name="author" content="RSP">
+        <link rel="canonical" href="https://iot-kmutnb.github.io/blogs/fpga/openxc7_artix-7/">
+        <link rel="shortcut icon" href="../../img/favicon.ico">
+        <title>การใช้งานซอฟต์แวร์ประเภท FOSS สำหรับบอร์ด AMD/Xilinx Artix-7 XC7A15T FPGA - IoT Engineering Education</title>
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../css/brands.min.css" rel="stylesheet">
+        <link href="../../css/solid.min.css" rel="stylesheet">
+        <link href="../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../css/extra.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/yaml.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/c.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/arduino.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/javascript.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/typescript.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/json.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/rust.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/vhdl.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/verilog.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/bash.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/text.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/plaintext.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/matlab.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/julia.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/go.min.js"></script>
+        <script>hljs.highlightAll();</script>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-966FQ6RN6W"></script>
+        <script>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+
+          gtag('config', "G-966FQ6RN6W");
+        </script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../..">IoT Engineering Education</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../.." class="nav-link">Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../about/" class="nav-link">About</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#foss-amdxilinx-artix-7-xc7a15t-fpga" class="nav-link">การใช้งานซอฟต์แวร์ประเภท FOSS สำหรับบอร์ด AMD/Xilinx Artix-7 XC7A15T FPGA</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#xilinxamd-fpgas" class="nav-link">&#9655; การใช้งานซอฟต์แวร์สำหรับ Xilinx/AMD FPGAs</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#foss" class="nav-link">&#9655; รายการซอฟต์แวร์ประเภท FOSS</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#_1" class="nav-link">&#9655; ขั้นตอนการติดตั้งซอฟต์แวร์ที่ใช้ในการทดลอง</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#_2" class="nav-link">&#9655; ขั้นตอนการทำงาน</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#xc7a15t" class="nav-link">&#9655; ข้อควรระวังเรื่อง XC7A15T</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#raspberry-pi" class="nav-link">&#9655; ข้อควรระวังเรื่องการใช้งานกับ Raspberry Pi</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#xc7a15t_openxc7_led_sequence" class="nav-link">&#9655; โครงงานตัวอย่าง xc7a15t_openxc7_led_sequence</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#vhdl-testbench" class="nav-link">&#9655; VHDL Testbench และการจำลองการทำงาน</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#verilog-testbench" class="nav-link">&#9655; Verilog Testbench และการจำลองการทำงาน</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#bitstream" class="nav-link">&#9655; ขั้นตอนการสร้าง Bitstream ทีละคำสั่ง</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#_3" class="nav-link">&#9655; กล่าวสรุป</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="foss-amdxilinx-artix-7-xc7a15t-fpga">การใช้งานซอฟต์แวร์ประเภท FOSS สำหรับบอร์ด AMD/Xilinx Artix-7 XC7A15T FPGA<a class="headerlink" href="#foss-amdxilinx-artix-7-xc7a15t-fpga" title="Permanent link">#</a></h1>
+<p><strong>Keywords</strong>: <em>Xilinx/AMD FPGA</em>, <em>Artix-7 FPGA</em>, <em>OpenXC7 Toolchain</em></p>
+<p>บทความนี้นำเสนอแนวทางการใช้ซอฟต์แวร์ประเภท <strong>Open Source</strong>
+สำหรับการออกแบบวงจรดิจิทัลโดยใช้ชิป <strong>Xilinx Artix-7 FPGA</strong> และเลือกใช้บอร์ด
+<strong>Digilent Cmod-A7 XC7A15T</strong> สำหรับการทดสอบและสาธิต และใช้คอมพิวเตอร์
+<strong>Raspberry Pi 5</strong> เป็นคอมพิวเตอร์สำหรับ <strong>Host</strong> และใช้งานแบบ <strong>Headless</strong> จากเครื่องคอมพิวเตอร์ <strong>Windows 11</strong> ของผู้ใช้ (ใช้งานผ่าน <strong>SSH / VS Code Remote-SSH</strong>)</p>
+<p><strong>ข้อสังเกต:</strong> บอร์ด <strong>Cmod A7-15T (XC7A15T)</strong> ไม่มีจำหน่ายแล้วในปัจจุบัน โดย DigiKey ระบุสถานะผลิตภัณฑ์เป็น Obsolete (เลิกผลิต) อย่างไรก็ตาม ยังมีบอร์ดรุ่น <strong>Cmod A7-35T (XC7A35T)</strong> วางจำหน่ายอยู่ เช่น ผ่านตัวแทนจำหน่าย DigiKey (ข้อมูล ณ วันที่ตรวจสอบและขณะที่เขียนบทความนี้)</p>
+<p>&nbsp;</p>
+<hr />
+<h2 id="xilinxamd-fpgas">&#9655; การใช้งานซอฟต์แวร์สำหรับ Xilinx/AMD FPGAs<a class="headerlink" href="#xilinxamd-fpgas" title="Permanent link">#</a></h2>
+<p>โดยทั่วไป การพัฒนาและออกแบบวงจรดิจิทัลบน FPGA ของบริษัท <strong>AMD (เดิมคือ Xilinx)</strong> จะใช้ซอฟต์แวร์หลักของบริษัทที่เรียกว่า <strong>Vivado Design Suite</strong></p>
+<p>ผู้ใช้งานจำเป็นต้องติดตั้งซอฟต์แวร์ดังกล่าวลงในคอมพิวเตอร์ โดย Vivado รองรับระบบปฏิบัติการ Windows และ Linux (ขึ้นอยู่กับเวอร์ชันและรุ่นของระบบปฏิบัติการที่กำหนด) และต้องใช้พื้นที่จัดเก็บข้อมูลค่อนข้างมาก โดยเฉพาะเมื่อติดตั้งเครื่องมือและ Device Support สำหรับ FPGA หลายตระกูล ซึ่งอาจต้องใช้พื้นที่หลายสิบกิกะไบต์</p>
+<p>อย่างไรก็ตาม ยังมีอีกทางเลือกหนึ่งคือการใช้ซอฟต์แวร์ประเภท <strong>FOSS (Free and Open-Source Software)</strong> ซึ่งเป็นเครื่องมือพัฒนา FPGA แบบเปิดเผยซอร์สโค้ด โดยไม่จำเป็นต้องพึ่งพาซอฟต์แวร์จากผู้ผลิต FPGA โดยตรง</p>
+<p>ข้อจำกัดคือ เครื่องมือ FOSS ยังรองรับ FPGA ได้เพียงบางตระกูลและบางรุ่นเท่านั้น ตัวอย่างเช่น</p>
+<ul>
+<li><strong>Lattice iCE40 และ ECP5</strong> ผ่านโครงการ Project IceStorm และ Project Trellis</li>
+<li><strong>Gowin FPGA</strong> บางตระกูล ผ่านโครงการ Project Apicula</li>
+<li><strong>AMD/Xilinx 7-Series</strong> เช่น Artix-7, Kintex-7, Spartan-7 และ Zynq-7000 ผ่านโครงการ Project X-Ray และ OpenXC7</li>
+</ul>
+<p>ทั้งนี้ ระดับความสมบูรณ์ของการรองรับ FPGA แต่ละตระกูลยังแตกต่างกัน และเครื่องมือ FOSS บางส่วนยังอยู่ระหว่างการพัฒนา โดยเฉพาะการรองรับฟังก์ชันเฉพาะของ FPGA เช่น DSP, Block RAM, PLL และ High-Speed Transceiver</p>
+<p>&nbsp;</p>
+<hr />
+<h2 id="foss">&#9655; รายการซอฟต์แวร์ประเภท FOSS<a class="headerlink" href="#foss" title="Permanent link">#</a></h2>
+<p>รายการซอฟต์แวร์ที่ใช้เป็น Open Source ทั้งหมด (<strong>FOSS: Free and Open Source Software</strong>) มีดังนี้ (เวอร์ชันตามที่ติดตั้งบน Raspberry Pi 5, Debian 12 แบบ aarch64)</p>
+<ul>
+<li><strong>openFPGALoader</strong>: เป็นเวอร์ชัน v1.1.1 ใช้สำหรับโหลดไฟล์ Bitstream เข้า FPGA ผ่านสาย USB (JTAG) หรือเขียนลง Flash บนบอร์ด</li>
+<li><strong>OpenXC7 Toolchains</strong>: เป็นชุดเครื่องมือสำหรับ Artix-7 ประกอบด้วย</li>
+<li><strong>Yosys</strong> เวอร์ชัน v0.71 ใช้สำหรับการสังเคราะห์วงจร (Synthesis) ด้วยคำสั่ง <code>synth_xilinx</code></li>
+<li><strong>nextpnr-himbaechel</strong> เวอร์ชัน v1.0.0 (xilinx) ใช้สำหรับการวางและเดินสายวงจร (Place and Route)</li>
+<li><strong>fpga-as</strong> (fpga-assembler) เวอร์ชัน git 4939337 ใช้สำหรับแปลงไฟล์ FASM เป็นไฟล์ Bitstream</li>
+<li><strong>Project X-Ray</strong> และ <strong>prjxray-db</strong> (v0.9.1) ใช้เป็นฐานข้อมูลของโครงสร้างภายในชิป Artix-7</li>
+</ul>
+<p>ชุดเครื่องมือ OpenXC7 ถูกติดตั้งไว้ที่ <code>/opt/FPGAs/OpenXC7</code></p>
+<ul>
+<li><strong>GHDL VHDL Simulator</strong>: เป็นเวอร์ชัน v7.0.0-dev ใช้สำหรับจำลองการทำงาน (Simulation) ของโค้ด VHDL</li>
+<li><strong>Icarus Verilog Simulator</strong>: เป็นเวอร์ชัน v11.0 ใช้สำหรับจำลองการทำงานของโค้ด Verilog และ SystemVerilog</li>
+<li><strong>GTKWave Viewer</strong>: เป็นเวอร์ชัน v3.3.118 ใช้สำหรับดูรูปคลื่นสัญญาณ (Waveform) จากไฟล์ VCD ที่ได้จากการจำลอง</li>
+<li><strong>Python</strong>: เป็นเวอร์ชัน v3.11 (ใน venv ของ OpenXC7) ใช้สำหรับสร้างฐานข้อมูลของชิป (<code>chipdb</code>)</li>
+</ul>
+<p>&nbsp;</p>
+<hr />
+<h2 id="_1">&#9655; ขั้นตอนการติดตั้งซอฟต์แวร์ที่ใช้ในการทดลอง<a class="headerlink" href="#_1" title="Permanent link">#</a></h2>
+<p>ขั้นตอนต่อไปนี้ใช้สาธิตการติดตั้งซอฟต์แวร์ต่าง ๆ ในระบบปฏิบัติการ Raspberry Pi OS (Debian 12) สำหรับ Raspberry Pi 5 (8GB RAM)</p>
+<p><strong>1. Icarus Verilog และ GTKWave</strong> ติดตั้งได้จากแพ็คเกจของระบบ</p>
+<pre><code class="language-bash">sudo apt install iverilog gtkwave
+</code></pre>
+<p><strong>2. GHDL</strong> สร้างจากซอร์สโค้ด (ใช้ LLVM เป็น Backend) และติดตั้งไว้ที่ <code>/usr/local</code></p>
+<pre><code class="language-bash">sudo apt install gnat llvm-dev clang zlib1g-dev
+git clone https://github.com/ghdl/ghdl.git
+cd ghdl
+./configure --with-llvm-config
+make
+sudo make install
+</code></pre>
+<p><strong>3. openFPGALoader</strong> สร้างจากซอร์สโค้ดด้วย CMake</p>
+<pre><code class="language-bash">sudo apt install cmake libftdi1-dev libusb-1.0-0-dev libhidapi-dev zlib1g-dev
+git clone https://github.com/trabucayre/openFPGALoader.git
+cd openFPGALoader
+mkdir build &amp;&amp; cd build
+cmake ..
+make
+sudo make install
+sudo cp ../99-openfpgaloader.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger
+</code></pre>
+<p><strong>4. OpenXC7 Toolchains</strong> สร้างจากซอร์สโค้ดด้วยสคริปต์ <code>toolchain-sources-builder.sh</code> ของโครงการ openXC7 ซึ่งดาวน์โหลด สร้าง และติดตั้ง Yosys, nextpnr, Project X-Ray, prjxray-db และ fpga-as ให้ครบ
+โดยปกติจะติดตั้งที่ <code>/opt/openxc7</code> แต่กำหนดตำแหน่งใหม่ได้ด้วยตัวแปร <code>INSTALL_PREFIX</code></p>
+<pre><code class="language-bash">git clone https://github.com/openXC7/toolchain-installer.git
+cd toolchain-installer
+INSTALL_PREFIX=/opt/FPGAs/OpenXC7 ./toolchain-sources-builder.sh all
+</code></pre>
+<p>การสร้างซอฟต์แวร์ชุดนี้ใช้เวลานานบน Raspberry Pi 5 และควรเรียกใช้สคริปต์ด้วยผู้ใช้ปกติ (ไม่ใช้ <code>sudo</code>) เพราะสคริปต์จะเรียก <code>sudo</code> เองเมื่อจำเป็น</p>
+<p><strong>5. ตรวจสอบการติดตั้ง</strong> ด้วยการสั่งแสดงเวอร์ชันของโปรแกรมต่าง ๆ</p>
+<pre><code class="language-bash">ghdl --version
+iverilog -V
+openFPGALoader -V
+/opt/FPGAs/OpenXC7/bin/yosys -V
+/opt/FPGAs/OpenXC7/bin/nextpnr-himbaechel --version
+</code></pre>
+<p>ชุด OpenXC7 ที่สร้างด้วยวิธีนี้ <strong>ไม่มี GHDL plugin ของ Yosys</strong> จึงอ่านโค้ด VHDL โดยตรงไม่ได้ ต้องใช้ GHDL แปลง VHDL เป็น Verilog ก่อน</p>
+<hr />
+<h2 id="_2">&#9655; ขั้นตอนการทำงาน<a class="headerlink" href="#_2" title="Permanent link">#</a></h2>
+<p>เขียนโค้ด <strong>VHDL</strong> หรือ <strong>Verilog</strong> แล้วใช้ซอฟต์แวร์ต่าง ๆ ทำงานต่อกันตามลำดับนี้ (บทความนี้ไม่ใช้ Makefile จึงสั่งทีละคำสั่งเอง ดูตัวอย่างในหัวข้อโครงงานตัวอย่าง)</p>
+<ul>
+<li>โค้ด VHDL จะถูกแปลงเป็น Verilog ด้วย <strong>GHDL</strong> (<code>ghdl --synth --out=verilog</code>) ส่วนโค้ด Verilog ส่งให้ Yosys ได้โดยตรง จากนั้นผ่านขั้นตอนการสังเคราะห์วงจรด้วย Yosys
+ไฟล์เอาต์พุตที่ได้คือ <code>top.json</code> (Netlist ของวงจร) ส่วนไฟล์ที่ GHDL แปลงจาก VHDL คือ <code>top_synth.v</code></li>
+<li>ขั้นตอนถัดไปเป็นการใช้โปรแกรม nextpnr เพื่อทำขั้น FPGA Place &amp; Route โดยใช้ไฟล์ <code>top.json</code> ร่วมกับไฟล์กำหนดขาสัญญาณ <code>cmod_a7.xdc</code> และฐานข้อมูล <code>chipdb</code> เป็นอินพุต และสร้างไฟล์เอาต์พุต <code>top.fasm</code></li>
+<li>การสร้างไฟล์ Bitstream (.bit) เป็นหน้าที่ของโปรแกรม fpga-as โดยใช้ไฟล์ <code>top.fasm</code> เป็นอินพุต และสร้างไฟล์เอาต์พุต <code>top.bit</code></li>
+<li>การเขียนข้อมูลไปยังชิป FPGA จะใช้โปรแกรม openFPGALoader ซึ่งรองรับอุปกรณ์ Digilent FT2232HQ USB-JTAG / USB-Serial โดยสามารถโหลดข้อมูลไปยังหน่วยความจำ SRAM ภายในชิป FPGA
+หรือไปยังชิป SPI Flash บนบอร์ดก็ได้</li>
+</ul>
+<p>การโหลดเข้า SRAM วงจรจะหายไปเมื่อปิดไฟ ส่วนการเขียนลง SPI Flash จะทำให้วงจรทำงานเองเมื่อเปิดไฟ (และข้อมูลเดิมใน Flash จะถูกแทนที่)</p>
+<p>การเขียนโค้ดและตรวจสอบการทำงานโดยการจำลองการทำงานด้วย Simulator จะใช้ซอฟต์แวร์ต่อไปนี้</p>
+<ul>
+<li><strong>GHDL</strong> ใช้สำหรับโค้ด VHDL และ <strong>Icarus Verilog</strong> ใช้สำหรับโค้ด Verilog
+และจำลองการทำงานเพื่อตรวจสอบวงจรด้วย VHDL หรือ Verilog Testbench และดูรูปคลื่นสัญญาณด้วย <strong>GTKWave</strong></li>
+</ul>
+<p>&nbsp;</p>
+<hr />
+<h2 id="xc7a15t">&#9655; ข้อควรระวังเรื่อง XC7A15T<a class="headerlink" href="#xc7a15t" title="Permanent link">#</a></h2>
+<p>ซอฟต์แวร์ในชุด OpenXC7 <strong>ยังไม่รองรับ XC7A15T โดยตรง</strong> เพราะฐานข้อมูล <code>prjxray-db</code> มีเฉพาะ XC7A35T, 50T, 100T และ 200T แต่ XC7A15T ใช้  Silicon  Die เหมือนกับ 35T/50T ที่ปิดการใช้งานวงจรบางส่วน ดังนั้นจึงใช้วิธีดังนี้</p>
+<ul>
+<li>สั่งสร้างวงจรสำหรับชิป <code>xc7a35tcpg236-1</code> (ใช้ <code>chipdb</code> ของไดแบบ <code>xc7a50t</code>)</li>
+<li>ให้ fpga-as ใส่ค่า IDCODE ของ XC7A15T (<code>0x0362e093</code>) ลงใน Bitstream</li>
+<li>รายงานการใช้ทรัพยากรที่ได้จากเครื่องมือจะเทียบกับ XC7A35T (20,800 LUT) แต่ XC7A15T มี LUT เพียง 10,400 ตัว และเครื่องมือ<strong>ไม่ได้ตรวจสอบ</strong>ให้ ผู้ใช้ต้องดูเอง</li>
+</ul>
+<p>&nbsp;</p>
+<hr />
+<h2 id="raspberry-pi">&#9655; ข้อควรระวังเรื่องการใช้งานกับ Raspberry Pi<a class="headerlink" href="#raspberry-pi" title="Permanent link">#</a></h2>
+<ul>
+<li>ต่อบอร์ดเข้ากับพอร์ต USB ของ Raspberry Pi 5 <strong>โดยตรง</strong> ไม่ผ่าน USB Hub เพราะการเขียน Flash อาจค้างเมื่อต่อผ่าน Hub</li>
+<li>ผู้ใช้ทั่วไปต้องมีไฟล์กฎของ udev (<code>99-openfpgaloader.rules</code>) และอยู่ในกลุ่ม <code>plugdev</code> จึงจะเรียกใช้ openFPGALoader ได้โดยไม่ต้องใช้ <code>sudo</code></li>
+<li>ชิป FT2232HQ บนบอร์ดมี 2 ช่อง ช่อง A ใช้เป็น JTAG สำหรับโหลดวงจร และช่อง B ใช้เป็น USB-Serial (UART)</li>
+</ul>
+<p>&nbsp;</p>
+<hr />
+<h2 id="xc7a15t_openxc7_led_sequence">&#9655; โครงงานตัวอย่าง <code>xc7a15t_openxc7_led_sequence</code><a class="headerlink" href="#xc7a15t_openxc7_led_sequence" title="Permanent link">#</a></h2>
+<p>ในตัวอย่างนี้ หลอดไฟ LED ทั้ง 5 ดวงบนบอร์ดจะติดทีละดวง ดวงละ 0.25 วินาที เป็นวงรอบ คือ LD1, LD2 และ LED สามสี RGB (แดง เขียว น้ำเงิน) และเมื่อกดปุ่ม BTN0 วงจรจะเริ่มนับใหม่ (LED ดับทั้งหมดขณะกดปุ่มค้างไว้)</p>
+<p>วงจรสร้างจากนาฬิกา 12 MHz ของบอร์ด ใช้ตัวนับ 3,000,000 รอบ (12 MHz × 0.25 วินาที) ต่อ LED หนึ่งดวง และใช้ตัวนับ <code>index</code> เลือก LED ที่จะติด สัญญาณปุ่มกดผ่านวงจร Synchronizer 2 ขั้น ก่อนใช้งาน เพราะไม่ได้สัมพันธ์กับสัญญาณ Clock
+ขา LED สีของ RGB เป็นแบบ Active Low จึงกลับค่าสัญญาณ (inverting) ในไฟล์ระดับบนสุด <code>top</code> (ดูรายละเอียดในโฟลเดอร์ของโครงงาน)</p>
+<p>โค้ดตัวอย่างเขียนไว้ 2 แบบ ให้ผลการทำงานเหมือนกัน</p>
+<p><strong>VHDL</strong> (<code>vhdl/src/led_sequence.vhd</code>) จำลองการทำงานด้วย GHDL</p>
+<pre><code class="language-vhdl">-- Lights the LEDs one at a time, in a loop: led(0), led(1), red, green, blue.
+-- All outputs are active high ('1' = lit).
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity led_sequence is
+    generic (
+        CLK_FREQ_HZ : positive := 12_000_000;
+        STEP_MS     : positive := 250   -- time each LED stays on
+    );
+    port (
+        clk  : in  std_logic;
+        rst  : in  std_logic;           -- sync, active high
+        leds : out std_logic_vector(4 downto 0)
+        -- 0 = LD1, 1 = LD2, 2 = red, 3 = green, 4 = blue
+    );
+end entity;
+
+architecture rtl of led_sequence is
+    constant STEP_CLKS : positive := CLK_FREQ_HZ / 1000 * STEP_MS;
+
+    signal count : natural range 0 to STEP_CLKS - 1 := 0;
+    signal index : natural range 0 to 4 := 0;
+begin
+
+    process (clk)
+    begin
+        if rising_edge(clk) then
+            if rst = '1' then
+                count &lt;= 0;
+                index &lt;= 0;
+            elsif count = STEP_CLKS - 1 then
+                count &lt;= 0;
+                if index = 4 then
+                    index &lt;= 0;
+                else
+                    index &lt;= index + 1;
+                end if;
+            else
+                count &lt;= count + 1;
+            end if;
+        end if;
+    end process;
+
+    process (index, rst)
+    begin
+        leds &lt;= (others =&gt; '0');
+        if rst = '0' then
+            leds(index) &lt;= '1';
+        end if;
+    end process;
+
+end architecture;
+</code></pre>
+<p><strong>SystemVerilog</strong> (<code>`systemverilog/src/led_sequence.sv</code>) จำลองการทำงานด้วย Icarus Verilog</p>
+<pre><code class="language-systemverilog">// Lights the LEDs one at a time, in a loop: leds[0], leds[1], red,
+// green, blue. All outputs are active high (1 = lit).
+// Same behaviour as ../vhdl/src/led_sequence.vhd.
+module led_sequence #(
+    parameter int CLK_FREQ_HZ = 12_000_000,
+    parameter int STEP_MS     = 250   // time each LED stays on
+) (
+    input  logic       clk,
+    input  logic       rst,           // sync, active high
+    output logic [4:0] leds           // 0=LD1 1=LD2 2=red 3=grn 4=blu
+);
+    localparam int STEP_CLKS = CLK_FREQ_HZ / 1000 * STEP_MS;
+
+    logic [$clog2(STEP_CLKS)-1:0] count = '0;
+    logic [2:0]                   index = '0;
+
+    always_ff @(posedge clk) begin
+        if (rst) begin
+            count &lt;= '0;
+            index &lt;= '0;
+        end else if (count == STEP_CLKS - 1) begin
+            count &lt;= '0;
+            index &lt;= (index == 3'd4) ? 3'd0 : index + 3'd1;
+        end else begin
+            count &lt;= count + 1'b1;
+        end
+    end
+
+    always_comb begin
+        leds = '0;
+        if (!rst) leds[index] = 1'b1;
+    end
+endmodule
+</code></pre>
+<p>ไฟล์ระดับบนสุดของบอร์ด (<code>top</code>) ต่อนาฬิกา ปุ่มกด และ LED เข้ากับวงจรข้างต้น
+และกลับค่าสัญญาณของ LED สี RGB</p>
+<p><strong>VHDL</strong> (<code>top.vhd</code>)</p>
+<pre><code class="language-vhdl">-- Board level for the Digilent Cmod A7-15T.
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity top is
+    port (
+        sysclk : in  std_logic;                     -- 12 MHz
+        btn    : in  std_logic_vector(0 downto 0);  -- BTN0: restart
+        led    : out std_logic_vector(1 downto 0);  -- active high
+        led0_r : out std_logic;                     -- RGB LED, active low
+        led0_g : out std_logic;
+        led0_b : out std_logic
+    );
+end entity;
+
+architecture rtl of top is
+    signal rst_sync : std_logic_vector(1 downto 0) := (others =&gt; '0');
+    signal leds     : std_logic_vector(4 downto 0);
+begin
+
+    process (sysclk)
+    begin
+        if rising_edge(sysclk) then
+            rst_sync &lt;= rst_sync(0) &amp; btn(0);
+        end if;
+    end process;
+
+    seq : entity work.led_sequence
+        port map (clk =&gt; sysclk, rst =&gt; rst_sync(1), leds =&gt; leds);
+
+    led    &lt;= leds(1 downto 0);
+    led0_r &lt;= not leds(2);
+    led0_g &lt;= not leds(3);
+    led0_b &lt;= not leds(4);
+
+end architecture;
+</code></pre>
+<p><strong>SystemVerilog</strong> (<code>top.sv</code>)</p>
+<pre><code class="language-systemverilog">// Board level for the Digilent Cmod A7-15T.
+// Same behaviour as ../vhdl/src/top.vhd.
+module top (
+    input  logic       sysclk,  // 12 MHz
+    input  logic [0:0] btn,     // BTN0: restart
+    output logic [1:0] led,     // active high
+    output logic       led0_r,  // RGB LED, active low
+    output logic       led0_g,
+    output logic       led0_b
+);
+    logic [1:0] rst_sync = 2'b00;
+    logic [4:0] leds;
+
+    always_ff @(posedge sysclk)
+        rst_sync &lt;= {rst_sync[0], btn[0]};
+
+    led_sequence seq (.clk(sysclk), .rst(rst_sync[1]), .leds(leds));
+
+    assign led    = leds[1:0];
+    assign led0_r = ~leds[2];
+    assign led0_g = ~leds[3];
+    assign led0_b = ~leds[4];
+endmodule
+</code></pre>
+<p>ไฟล์กำหนดขาสัญญาณ <code>cmod_a7.xdc</code> (ใช้ร่วมกันทั้ง 2 แบบ) นำมาจาก <code>Cmod-A7-Master.xdc</code> ของ Digilent
+บรรทัด <code>create_clock</code> บอกให้เครื่องมือรู้ว่านาฬิกาคือ 12 MHz (คาบ 83.33 ns)</p>
+<pre><code># Digilent Cmod A7-15T (pins from Digilent's Cmod-A7-Master.xdc)
+set_property -dict { PACKAGE_PIN L17 IOSTANDARD LVCMOS33 } [get_ports { sysclk }];
+create_clock -period 83.33 [get_ports { sysclk }];
+
+set_property -dict { PACKAGE_PIN A17 IOSTANDARD LVCMOS33 } [get_ports { led[0] }];
+set_property -dict { PACKAGE_PIN C16 IOSTANDARD LVCMOS33 } [get_ports { led[1] }];
+
+set_property -dict { PACKAGE_PIN C17 IOSTANDARD LVCMOS33 } [get_ports { led0_r }];
+set_property -dict { PACKAGE_PIN B16 IOSTANDARD LVCMOS33 } [get_ports { led0_g }];
+set_property -dict { PACKAGE_PIN B17 IOSTANDARD LVCMOS33 } [get_ports { led0_b }];
+
+set_property -dict { PACKAGE_PIN A18 IOSTANDARD LVCMOS33 } [get_ports { btn[0] }];
+</code></pre>
+<p>&nbsp;</p>
+<hr />
+<h2 id="vhdl-testbench">&#9655; VHDL Testbench และการจำลองการทำงาน<a class="headerlink" href="#vhdl-testbench" title="Permanent link">#</a></h2>
+<p>Testbench (<code>vhdl/sim/tb_led_sequence.vhd</code>) ตรวจสอบวงจร <code>led_sequence</code> เองโดยอัตโนมัติ (Self-checking) ไม่ต้องดูรูปคลื่นเพื่อตัดสินว่าผ่านหรือไม่</p>
+<pre><code class="language-vhdl">-- Simple self-checking testbench: in the middle of every step exactly
+-- one LED must be lit, in the order 0,1,2,3,4,0,1,... (two rounds).
+library ieee;
+use ieee.std_logic_1164.all;
+use std.env.all;
+
+entity tb_led_sequence is
+end entity;
+
+architecture sim of tb_led_sequence is
+    constant STEP_CLKS : positive := 10;  -- 10 kHz * 1 ms
+
+    signal clk  : std_logic := '0';
+    signal rst  : std_logic := '1';
+    signal leds : std_logic_vector(4 downto 0);
+begin
+
+    clk &lt;= not clk after 5 ns;
+
+    dut : entity work.led_sequence
+        generic map (CLK_FREQ_HZ =&gt; 10_000, STEP_MS =&gt; 1)
+        port map (clk =&gt; clk, rst =&gt; rst, leds =&gt; leds);
+
+    process
+        variable expected : std_logic_vector(4 downto 0);
+    begin
+        for i in 1 to 3 loop
+            wait until falling_edge(clk);
+        end loop;
+        assert leds = &quot;00000&quot; report &quot;LEDs not off in reset&quot;
+            severity failure;
+
+        rst &lt;= '0';
+        for i in 1 to STEP_CLKS / 2 loop
+            wait until falling_edge(clk);
+        end loop;
+
+        for step in 0 to 9 loop
+            expected := (others =&gt; '0');
+            expected(step mod 5) := '1';
+            assert leds = expected
+                report &quot;step &quot; &amp; integer'image(step) &amp; &quot;: wrong LED&quot;
+                severity failure;
+            for i in 1 to STEP_CLKS loop
+                wait until falling_edge(clk);
+            end loop;
+        end loop;
+
+        report &quot;PASS: 5 LEDs light one by one, 2 rounds&quot;;
+        finish;
+    end process;
+
+end architecture;
+</code></pre>
+<p>หลักการทำงานของ Testbench</p>
+<ul>
+<li>ลดเวลาลงเพื่อให้จำลองได้เร็ว โดยกำหนด <code>CLK_FREQ_HZ =&gt; 10_000</code> และ <code>STEP_MS =&gt; 1</code> ทำให้ LED แต่ละดวงติดนาน <code>STEP_CLKS</code> = 10 คาบนาฬิกา (แทนที่จะเป็น 3,000,000) ส่วนนาฬิกามีคาบ 10 ns จากคำสั่ง <code>clk &lt;= not clk after 5 ns</code></li>
+<li>เริ่มต้นสัญญาณ <code>rst = '1'</code> ค้างไว้ 3 คาบนาฬิกา แล้วตรวจว่า LED ดับทั้งหมด จากนั้นปล่อย <code>rst &lt;= '0'</code></li>
+<li>ตรวจสอบค่า <code>leds</code> ที่กึ่งกลางของแต่ละขั้น ทั้งหมด 10 ขั้น (2 รอบ) โดยค่าที่ถูกต้องคือมี LED ติดดวงเดียวตามลำดับ 0, 1, 2, 3, 4, 0, 1, ...</li>
+<li>ถ้าผิดจะใช้ <code>assert ... severity failure</code> หยุดการจำลองและแสดงข้อความ ถ้าผ่านทั้งหมดจะแสดง <code>PASS</code> แล้วจบด้วย <code>finish</code> (จาก <code>std.env</code> ของ VHDL-2008)</li>
+</ul>
+<p>สั่งจำลองการทำงานด้วย GHDL และเก็บรูปคลื่นลงไฟล์ <code>tb.vcd</code> (ตัวเลือก <code>--vcd</code>)</p>
+<pre><code class="language-bash">cd led_sequence/vhdl/build
+ghdl -a --std=08 ../src/led_sequence.vhd ../sim/tb_led_sequence.vhd
+ghdl --elab-run --std=08 tb_led_sequence --vcd=tb.vcd
+</code></pre>
+<p>**รูปที่ 1: LED ติดทีละดวงตามลำดับ LD1, LD2, แดง, เขียว, น้ำเงิน และวนกลับมา LD1 อีกรอบ ตัวนับ <code>index</code> เปลี่ยนค่า 0 ถึง 4 ทุก 100 ns</p>
+<p><img alt="" src="images/led_sequence_vhdl_1_full.png" /></p>
+<p><strong>รูปที่ 2: ขยายช่วงปล่อย Reset (0 - 100 ns)</strong> <code>rst</code> เป็น 1 อยู่ 30 ns (3 คาบนาฬิกา) พอ <code>rst</code> เป็น 0 สัญญาณ <code>leds[0]</code> ก็ขึ้นเป็น 1 ส่วน <code>count</code> เริ่มนับที่ขอบขาขึ้นของนาฬิกาตัวถัดไป (35 ns) </p>
+<p><img alt="" src="images/led_sequence_vhdl_2_reset.png" /></p>
+<p>**รูปที่ 3: เวลาที่ 125 ns <code>count</code> ถึง 9 (<code>STEP_CLKS - 1</code>) จึงกลับเป็น 0 และ <code>index</code> เปลี่ยนจาก 0 เป็น 1 ที่ขอบขาขึ้นของนาฬิกาพร้อมกัน ทำให้ LD1 ดับและ LD2 ติดในเวลาเดียวกัน</p>
+<p><img alt="" src="images/led_sequence_vhdl_3_step.png" /></p>
+<p>&nbsp;</p>
+<hr />
+<h2 id="verilog-testbench">&#9655; Verilog Testbench และการจำลองการทำงาน<a class="headerlink" href="#verilog-testbench" title="Permanent link">#</a></h2>
+<p>Testbench ของฝั่ง Verilog (<code>systemverilog/sim/tb_led_sequence.sv</code>) เขียนด้วยไวยากรณ์ SystemVerilog ซึ่ง Icarus Verilog อ่านได้เมื่อใช้ตัวเลือก <code>-g2012</code> และตรวจสอบสิ่งเดียวกันกับ VHDL Testbench ทุกอย่าง</p>
+<pre><code class="language-systemverilog">`timescale 1ns / 1ps
+module tb_led_sequence;
+    localparam int STEP_CLKS = 10;  // 10 kHz * 1 ms
+
+    logic       clk = 1'b0;
+    logic       rst = 1'b1;
+    logic [4:0] leds;
+
+    always #5 clk = ~clk;
+
+    led_sequence #(.CLK_FREQ_HZ(10_000), .STEP_MS(1))
+        dut (.clk(clk), .rst(rst), .leds(leds));
+
+    initial begin
+        repeat (3) @(negedge clk);
+        if (leds !== 5'b00000) begin
+            $display(&quot;FAIL: LEDs not off in reset&quot;);
+            $fatal(1);
+        end
+
+        rst = 1'b0;
+        repeat (STEP_CLKS / 2) @(negedge clk);
+
+        for (int step = 0; step &lt; 10; step++) begin
+            if (leds !== 5'(1 &lt;&lt; (step % 5))) begin
+                $display(&quot;FAIL: step %0d: leds=%b&quot;, step, leds);
+                $fatal(1);
+            end
+            repeat (STEP_CLKS) @(negedge clk);
+        end
+
+        $display(&quot;PASS: 5 LEDs light one by one, 2 rounds&quot;);
+        $finish;
+    end
+endmodule
+</code></pre>
+<p>ส่วนที่ต่างจากฝั่ง VHDL</p>
+<ul>
+<li><code>`timescale 1ns / 1ps</code> กำหนดหน่วยเวลา ส่วนนาฬิกาสร้างด้วย <code>always #5 clk = ~clk;</code></li>
+<li>ใช้ <code>repeat (n) @(negedge clk)</code> แทนการวนลูป <code>wait until falling_edge(clk)</code></li>
+<li>เปรียบเทียบด้วย <code>!==</code> ซึ่งเปรียบเทียบค่า X และ Z ตรง ๆ ด้วย ถ้าใช้ <code>!=</code> แล้ว <code>leds</code> มีค่า X ผลเปรียบเทียบจะเป็น X ซึ่ง <code>if</code> ถือว่าเป็นเท็จ ทำให้ข้อผิดพลาดหลุดรอดไปได้</li>
+<li>ถ้าผิดจะแสดง <code>FAIL</code> และหยุดด้วย <code>$fatal(1)</code> ถ้าผ่านทั้งหมดจะแสดง <code>PASS</code> แล้วจบด้วย <code>$finish</code></li>
+</ul>
+<p>Testbench นี้ไม่ได้เก็บรูปคลื่น ถ้าต้องการไฟล์ VCD ให้เพิ่มสองบรรทัดนี้ไว้ต้นบล็อก <code>initial begin</code></p>
+<pre><code class="language-systemverilog">    initial begin
+        $dumpfile(&quot;tb.vcd&quot;);
+        $dumpvars(0, tb_led_sequence);
+        repeat (3) @(negedge clk);
+        ...
+</code></pre>
+<p><code>$dumpvars(0, tb_led_sequence)</code> เก็บสัญญาณทุกตัวใน Testbench รวมทั้งสัญญาณภายในวงจร (<code>dut.count</code>, <code>dut.index</code>) แล้วสั่งจำลองด้วย Icarus Verilog</p>
+<pre><code class="language-bash">cd led_sequence/systemverilog/build
+iverilog -g2012 -o tb.vvp ../src/led_sequence.sv ../sim/tb_led_sequence.sv
+vvp tb.vvp
+</code></pre>
+<p>รูปคลื่นที่ได้เหมือนฝั่ง VHDL ทุกประการ คือ LED ติดทีละดวงตามลำดับ เปลี่ยนที่ 125 ns, 225 ns, ... ทุก 100 ns ซึ่งยืนยันว่าวงจรทั้งสองแบบทำงานเหมือนกัน</p>
+<p><img alt="" src="images/led_sequence_systemverilog_1_full.png" /></p>
+<p>&nbsp;</p>
+<hr />
+<h2 id="bitstream">&#9655; ขั้นตอนการสร้าง Bitstream ทีละคำสั่ง<a class="headerlink" href="#bitstream" title="Permanent link">#</a></h2>
+<p>จัดโฟลเดอร์ของโครงงานดังนี้ ไฟล์ทั้งหมดที่เครื่องมือสร้างขึ้นจะอยู่ในโฟลเดอร์ <code>build</code></p>
+<pre><code>led_sequence/
+  cmod_a7.xdc
+  chipdb/               (สร้างในขั้นตอนที่ 4 ครั้งเดียว)
+  db/                   (สร้างในขั้นตอนที่ 6)
+  scripts/vcd2png.py    (แปลง VCD เป็น PNG)
+  vhdl/                 src/ sim/ build/
+  systemverilog/        src/ sim/ build/
+</code></pre>
+<p>คำสั่งด้านล่างใช้บน Raspberry Pi 5 โดยสั่งในโฟลเดอร์ <code>build</code> ของแต่ละแบบ (<code>vhdl/build</code> หรือ <code>systemverilog/build</code>)</p>
+<p><strong>ขั้นตอนที่ 1: ตั้งค่าตัวแปร</strong> (สั่งทุกครั้งที่เปิด Terminal ใหม่)</p>
+<pre><code class="language-bash">export OPENXC7=/opt/FPGAs/OpenXC7
+export PATH=$OPENXC7/bin:$PATH
+DB=$OPENXC7/share/nextpnr/prjxray-db/artix7
+GEN=$OPENXC7/share/nextpnr/himbaechel/uarch/xilinx/gen/xilinx_gen.py
+</code></pre>
+<p><strong>ขั้นตอนที่ 2: จำลองการทำงาน</strong> ด้วย Testbench ก่อนสร้างวงจร</p>
+<pre><code class="language-bash"># VHDL (GHDL)
+cd led_sequence/vhdl
+mkdir -p build &amp;&amp; cd build
+ghdl -a --std=08 ../src/led_sequence.vhd ../sim/tb_led_sequence.vhd
+ghdl --elab-run --std=08 tb_led_sequence --vcd=tb.vcd
+gtkwave tb.vcd        # ดูรูปคลื่น (ต้องมีหน้าจอกราฟิก)
+</code></pre>
+<pre><code class="language-bash"># SystemVerilog (Icarus Verilog)
+cd led_sequence/systemverilog
+mkdir -p build &amp;&amp; cd build
+iverilog -g2012 -o tb.vvp ../src/led_sequence.sv ../sim/tb_led_sequence.sv
+vvp tb.vvp
+</code></pre>
+<p>ถ้าวงจรถูกต้อง Testbench จะแสดง <code>PASS: 5 LEDs light one by one, 2 rounds</code> (อธิบายรายละเอียดและรูปคลื่นในหัวข้อ VHDL Testbench และ Verilog Testbench ข้างต้น)</p>
+<p><strong>ขั้นตอนที่ 3: สังเคราะห์วงจรด้วย Yosys</strong> ได้ไฟล์ <code>top.json</code></p>
+<pre><code class="language-bash"># VHDL: แปลงเป็น Verilog ด้วย GHDL ก่อน
+ghdl --synth --std=08 --out=verilog \
+    ../src/led_sequence.vhd ../src/top.vhd -e top &gt; top_synth.v
+yosys -q -l synth.log -p &quot;read_verilog top_synth.v; \
+    synth_xilinx -flatten -nodsp -abc9 -arch xc7 -top top; \
+    write_json top.json&quot;
+</code></pre>
+<pre><code class="language-bash"># SystemVerilog: อ่านด้วย Yosys โดยตรง
+yosys -q -l synth.log -p &quot;read_verilog -sv \
+    ../src/led_sequence.sv ../src/top.sv; \
+    synth_xilinx -flatten -nodsp -abc9 -arch xc7 -top top; \
+    write_json top.json&quot;
+</code></pre>
+<p>ตัวเลือก <code>-top top</code> บอกชื่อโมดูลระดับบนสุด <code>-arch xc7</code> เลือกสถาปัตยกรรม Xilinx 7-series และ <code>-nodsp</code> ไม่ใช้บล็อก DSP รายงานการสังเคราะห์อยู่ในไฟล์ <code>synth.log</code> (วงจรนี้ใช้ Flip-Flop แบบ FDRE 27 ตัว)</p>
+<p><strong>ขั้นตอนที่ 4: สร้าง chipdb</strong> (ทำครั้งเดียว ใช้เวลาประมาณ 1.5 นาที ได้ไฟล์ขนาดประมาณ 30 MB และใช้ร่วมกันได้ทุกโครงงาน)</p>
+<pre><code class="language-bash">cd led_sequence
+mkdir -p chipdb
+$OPENXC7/venv/bin/python3 $GEN --xray $DB --device xc7a50t \
+    --bba chipdb/xc7a50t.bba
+bbasm -l chipdb/xc7a50t.bba chipdb/xc7a50t.bin
+rm chipdb/xc7a50t.bba
+</code></pre>
+<p>ใช้ <code>--device xc7a50t</code> เพราะ XC7A15T เป็นไดเดียวกับ XC7A50T (ดูหัวข้อข้อควรระวังเรื่อง XC7A15T)
+<strong>ห้ามสั่งสองครั้งพร้อมกัน</strong> เพราะไฟล์ <code>.bba</code> จะถูกลบทิ้งก่อนที่ <code>bbasm</code> จะอ่านเสร็จ</p>
+<p><strong>ขั้นตอนที่ 5: วางและเดินสายวงจรด้วย nextpnr</strong> (กลับไปที่โฟลเดอร์ <code>build</code>) ได้ไฟล์ <code>top.fasm</code></p>
+<pre><code class="language-bash">nextpnr-himbaechel --device xc7a35tcpg236-1 \
+    --chipdb ../../chipdb/xc7a50t.bin --json top.json \
+    -o xdc=../../cmod_a7.xdc -o fasm=top.fasm \
+    --freq 12 --log pnr.log
+</code></pre>
+<p><code>--freq 12</code> คือความถี่นาฬิกาเป้าหมาย 12 MHz ผลที่ได้ในไฟล์ <code>pnr.log</code> บรรทัด <code>Max frequency</code> คือ 297.89 MHz (VHDL) และ 275.41 MHz (SystemVerilog) ซึ่งผ่านที่ 12 MHz ทั้งคู่</p>
+<p><strong>ขั้นตอนที่ 6: สร้างฐานข้อมูลที่ใช้ IDCODE ของ XC7A15T</strong> (ทำครั้งเดียว) โดยคัดลอกโฟลเดอร์ของ <code>xc7a35tcpg236-1</code> แล้วแก้ค่า IDCODE จาก <code>0x362d093</code> (35T) เป็น <code>0x362e093</code> (15T) ส่วนโฟลเดอร์อื่นของฐานข้อมูลใช้ลิงก์ไปที่ต้นฉบับ จึงไม่แก้ไขฐานข้อมูลของ OpenXC7</p>
+<pre><code class="language-bash">cd led_sequence
+mkdir -p db/xc7a35tcpg236-1
+for f in $DB/*; do
+    [ &quot;${f##*/}&quot; = xc7a35tcpg236-1 ] || ln -s &quot;$f&quot; db/
+done
+cp $DB/xc7a35tcpg236-1/* db/xc7a35tcpg236-1/
+sed -i 's/0x362d093/0x362e093/' db/xc7a35tcpg236-1/part.yaml
+sed -i &quot;s/\&quot;idcode\&quot;: *$((0x362d093))/\&quot;idcode\&quot;: $((0x362e093))/&quot; \
+    db/xc7a35tcpg236-1/part.json
+grep idcode db/xc7a35tcpg236-1/part.yaml db/xc7a35tcpg236-1/part.json
+</code></pre>
+<p>คำสั่ง <code>grep</code> ท้ายสุดต้องแสดงค่า <code>0x362e093</code> ในไฟล์ <code>.yaml</code> และค่า <code>56811667</code> (เท่ากับ <code>0x362e093</code>) ในไฟล์ <code>.json</code></p>
+<p><strong>ขั้นตอนที่ 7: สร้างไฟล์ Bitstream ด้วย fpga-as</strong> (ในโฟลเดอร์ <code>build</code>) ได้ไฟล์ <code>top.bit</code> ขนาด 2,192,115 ไบต์</p>
+<pre><code class="language-bash">fpga-as --prjxray_db_path=../../db --part xc7a35tcpg236-1 \
+    top.fasm &gt; top.bit
+</code></pre>
+<p>ไฟล์ <code>top.bit</code> ที่ได้จากโค้ด VHDL และ SystemVerilog มีขนาดเท่ากัน และถ้าสร้างซ้ำ ข้อมูลจะต่างกันเพียง 4 ไบต์ เพราะในส่วนหัวของไฟล์มีวันที่และเวลาที่สร้างอยู่ด้วย</p>
+<p><strong>ขั้นตอนที่ 8: โหลดเข้า FPGA ด้วย openFPGALoader</strong> ต่อบอร์ดเข้ากับ Raspberry Pi แล้วตรวจสอบก่อนว่าพบชิป</p>
+<pre><code class="language-bash">openFPGALoader -b cmoda7_15t --detect
+</code></pre>
+<p><img alt="" src="images/openfpgaloader.jpg" /></p>
+<p>ต้องแสดง <code>idcode 0x362e093</code> และ <code>model xc7a15</code> จากนั้นโหลดเข้า SRAM (วงจรทำงานทันที แต่หายไปเมื่อปิดไฟ)</p>
+<pre><code class="language-bash">openFPGALoader -b cmoda7_15t top.bit
+</code></pre>
+<p>ถ้าต้องการให้วงจรทำงานเองทุกครั้งที่เปิดไฟ ให้เขียนลง SPI Flash ด้วยตัวเลือก <code>-f</code> (ข้อมูลเดิมใน Flash จะถูกแทนที่)</p>
+<pre><code class="language-bash">openFPGALoader -b cmoda7_15t -f top.bit
+</code></pre>
+<p>เมื่อโหลดสำเร็จ LED จะติดทีละดวงตามลำดับ LD1, LD2, แดง, เขียว, น้ำเงิน และเมื่อกดปุ่ม BTN0 ลำดับจะเริ่มใหม่</p>
+<p>&nbsp;</p>
+<hr />
+<h2 id="_3">&#9655; <strong>กล่าวสรุป</strong><a class="headerlink" href="#_3" title="Permanent link">#</a></h2>
+<p>บทความนี้นำเสนอแนวทางการใช้งานซอฟต์แวร์ประเภท FOSS (Free and Open Source Software) บนระบบปฏิบัติการ Linux ซึ่งสามารถใช้งานร่วมกับคอมพิวเตอร์ Raspberry Pi 5 ได้ นอกจากนี้ ยังได้นำเสนอตัวอย่างโค้ดภาษา VHDL และ SystemVerilog เพื่อแสดงให้เห็นถึงความสามารถในการสังเคราะห์วงจรดิจิทัล (Logic Synthesis) และการสร้างไฟล์กำหนดค่าที่สามารถนำไปใช้งานกับบอร์ด Xilinx Artix-7 FPGA เช่น Digilent Cmod A7 ได้</p>
+<p>&nbsp;</p>
+<hr />
+<p><em>This work is licensed under a</em> <strong><em>Creative Commons Attribution-ShareAlike 4.0 International License.</em></strong></p>
+<p>Created: 2026-12-14 | Last Updated: 2026-12-14</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+                <p>Copyright &copy; 2021-2026 IoT Engineering Education, Bangkok/Thailand</a></p>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../js/base.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+        <script src="../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>
